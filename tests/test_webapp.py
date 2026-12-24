@@ -19,7 +19,10 @@ class WebTests(unittest.TestCase):
             base = f"http://127.0.0.1:{server.server_port}"
             with urlopen(base + "/") as response:
                 self.assertEqual(response.status, 200)
-                self.assertIn(b"KCSkill", response.read())
+                page = response.read()
+                self.assertIn(b"KCSkill", page)
+                self.assertIn(b"Ctrl + Enter", page)
+                self.assertIn(b"localStorage", page)
             body = json.dumps({"query": "ArkUI layout", "online": False}).encode()
             request = Request(base + "/api/search", data=body,
                               headers={"Content-Type": "application/json"}, method="POST")
@@ -47,6 +50,16 @@ class WebTests(unittest.TestCase):
                 with urlopen(request) as response:
                     result = json.loads(response.read())
                 self.assertEqual(result["local_matches"][0]["skill"]["name"], "Project Only")
+                custom = Path(temp) / "other-agent" / "skills" / "custom-only" / "SKILL.md"
+                custom.parent.mkdir(parents=True)
+                custom.write_text("---\nname: Custom Only\ndescription: webcustommarker\n---\n", encoding="utf-8")
+                data = json.dumps({"query": "webcustommarker", "project_root": temp,
+                                   "skills_dirs": [str(custom.parents[1])]}).encode()
+                request = Request(base + "/api/search", data=data,
+                                  headers={"Content-Type": "application/json"}, method="POST")
+                with urlopen(request) as response:
+                    result = json.loads(response.read())
+                self.assertEqual(result["local_matches"][0]["skill"]["name"], "Custom Only")
         finally:
             server.shutdown()
             server.server_close()
