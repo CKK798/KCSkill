@@ -1,0 +1,66 @@
+"""Minimal loopback-only web interface."""
+import json
+import sys
+import threading
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+from .cli import run
+
+ROOT = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
+PAGE = ROOT / "web" / "index.html"
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        if self.path != "/":
+            self.send_error(404)
+            return
+        data = PAGE.read_bytes()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_POST(self):
+        expected = f"http://127.0.0.1:{self.server.server_port}"
+        if self.path != "/api/search" or self.headers.get("Origin") not in (None, expected):
+            self.send_error(403)
+            return
+        try:
+            length = min(int(self.headers.get("Content-Length", "0")), 16_384)
+            data = json.loads(self.rfile.read(length))
+            query = str(data.get("query", "")).strip()
+            if not query:
+                raise ValueError("请输入任务描述")
+            result = run(query, bool(data.get("online", False)))
+            body, status = json.dumps(result, ensure_ascii=False).encode(), 200
+        except (ValueError, json.JSONDecodeError) as exc:
+            body, status = json.dumps({"error": str(exc)}, ensure_ascii=False).encode(), 400
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *_):
+        pass
+
+
+def main():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    url = f"http://127.0.0.1:{server.server_port}/"
+    threading.Timer(0.4, lambda: webbrowser.open(url)).start()
+    print(f"KCSkill 已启动：{url}（按 Ctrl+C 停止）")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()

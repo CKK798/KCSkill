@@ -1,0 +1,53 @@
+import argparse
+import json
+from pathlib import Path
+
+from .catalog import codex_roots, scan_roots
+from .matcher import match_skills
+from .providers.tencent import ProviderError, search as search_online
+
+
+def run(query: str, online: bool = False, project_root: Path | None = None) -> dict:
+    local = scan_roots(codex_roots(project_root))
+    result = {"query": query, "local_count": len(local),
+              "local_matches": [m.to_dict() for m in match_skills(query, local)],
+              "online_searched": online, "online_matches": [], "provider_error": None}
+    if online:
+        try:
+            remote = search_online(query)
+            result["online_matches"] = [m.to_dict() for m in match_skills(query, remote)]
+        except ProviderError as exc:
+            result["provider_error"] = str(exc)
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="kcsskill", description="Find relevant local Codex Skills")
+    sub = parser.add_subparsers(dest="command", required=True)
+    match = sub.add_parser("match", help="match a task description against local Skills")
+    match.add_argument("query")
+    match.add_argument("--online", action="store_true", help="also search Tencent SkillHub")
+    match.add_argument("--project-root", type=Path)
+    match.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    result = run(args.query, args.online, args.project_root)
+    if args.json:
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    else:
+        print(f"本地已发现 {result['local_count']} 个 Skill")
+        for label, items in (("本地匹配", result["local_matches"]), ("腾讯 SkillHub", result["online_matches"])):
+            if items:
+                print(f"\n{label}：")
+                for item in items:
+                    skill = item["skill"]
+                    print(f"- {skill['name']} [{item['score']:.2f}] — {'；'.join(item['reasons'])}")
+                    print(f"  {skill.get('path') or skill.get('url')}")
+        if result["provider_error"]:
+            print(f"\n{result['provider_error']}")
+        if not result["local_matches"] and not result["online_matches"]:
+            print("未找到可靠匹配。")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

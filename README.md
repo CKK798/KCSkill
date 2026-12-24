@@ -1,0 +1,33 @@
+# KCSkill
+
+KCSkill 用一句自然语言帮助用户发现可用的 Codex Skill。首版包含 Codex Skill、Windows x64 绿色版和源码版，三种交付形式共用同一套 Python 匹配核心。
+
+## 源码版
+
+需要 Python 3.10 或更高版本。Windows 用户双击 `start.bat`，也可以运行：
+
+```powershell
+py -3 -m kcsskill.cli match "我想检查 ArkUI 页面布局"
+py -3 -m kcsskill.cli match "我想检查 ArkUI 页面布局" --online --json
+py -3 -m kcsskill.webapp
+```
+
+本地界面只监听回环地址，并自动打开浏览器。只有用户点击在线搜索时，查询才会发送到腾讯 SkillHub。KCSkill 不会自动安装或执行第三方 Skill。
+
+## Codex Skill 版
+
+运行 `py -3 scripts/build_skill.py`，生成自包含的 `dist/kcsskill` 安装目录，其中包含标准 `SKILL.md` 与同一套匹配核心。按 Codex 支持的方式安装此目录。运行匹配脚本需要 Python 3.10 或更高版本。
+
+## Windows x64 绿色版
+
+在 Windows x64 且安装 Python 3.10+ 的构建机上运行 `build-windows.bat`，产物为 `dist/KCSkill.exe`。发布前应在未安装 Python 的干净 Windows 环境验证。PyInstaller 需要在目标操作系统上构建对应产物。
+
+## 当前范围与限制
+
+- V1 扫描 Codex 全局 Skill 目录和当前项目 `.agents/skills`。
+- 在线搜索使用腾讯 SkillHub 公共 API，查询可用性受网络和服务状态影响。
+- 匹配使用可解释的关键词与同义词规则，不是语义模型；分数仅用于排序。
+- 首发完整验证目标为 Windows x64 上的 Codex；其他 Agent 和操作系统暂未验证。
+- 在线候选提供官方链接；首版不自动安装或更新 Skill。
+
+项目许可证尚未选择，因此当前没有附加 `LICENSE` 文件。
