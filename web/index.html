@@ -25,6 +25,7 @@ const agent=document.querySelector('#agent');
 const project=document.querySelector('#project');
 const skillsDir=document.querySelector('#skills-dir');
 const settingsKey='kcsskill-settings-v1';
+const openedFromFile=location.protocol==='file:';
 try{
   const saved=JSON.parse(localStorage.getItem(settingsKey)||'{}');
   if(saved.agent)agent.value=saved.agent;
@@ -42,6 +43,9 @@ document.querySelector('#clear-settings').onclick=()=>{
   agent.value='all';project.value='';skillsDir.value='';
   status.textContent='已清除记住的目录设置。';
 };
+if(openedFromFile){
+  status.textContent='你打开的是 index.html 文件，搜索服务尚未启动。请运行项目目录中的 start.bat，或启动 dist/KCSkill.exe，再使用自动打开的页面。';
+}
 function addCard(item){
   const card=document.createElement('section');card.className='card';
   const title=document.createElement('h3');title.textContent=item.skill.name;card.append(title);
@@ -60,6 +64,10 @@ function addCard(item){
   card.append(actions);results.append(card);
 }
 async function search(online){
+  if(openedFromFile){
+    status.textContent='当前页面是直接打开的 HTML 文件，不能连接搜索服务。请运行 start.bat 或 KCSkill.exe，并使用它打开的本地网页。';
+    return;
+  }
   if(!query.value.trim()){status.textContent='请输入任务描述';query.focus();return;}
   saveSettings();
   const buttons=[document.querySelector('#local'),document.querySelector('#online')];

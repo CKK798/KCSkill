@@ -23,6 +23,8 @@ class WebTests(unittest.TestCase):
                 self.assertIn(b"KCSkill", page)
                 self.assertIn(b"Ctrl + Enter", page)
                 self.assertIn(b"localStorage", page)
+                self.assertIn(b"start.bat", page)
+                self.assertIn(b"file:", page)
             body = json.dumps({"query": "ArkUI layout", "online": False}).encode()
             request = Request(base + "/api/search", data=body,
                               headers={"Content-Type": "application/json"}, method="POST")
