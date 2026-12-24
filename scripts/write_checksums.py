@@ -16,10 +16,10 @@ def digest(path: Path) -> str:
 
 
 def main() -> None:
-    archives = sorted(DIST.glob("*.zip"))
-    expected = {"KCSkill-win-x64.zip", "KCSkill-Codex-Skill.zip"}
-    if {path.name for path in archives} != expected:
-        raise SystemExit("Expected Windows and Codex Skill ZIPs were not found in dist.")
+    expected = {"KCSkill-win-x64.zip", "KCSkill-Agent-Skill.zip"}
+    archives = [DIST / name for name in sorted(expected)]
+    if not all(path.is_file() for path in archives):
+        raise SystemExit("Expected Windows and Agent Skill ZIPs were not found in dist.")
     lines = [f"{digest(path)}  {path.name}" for path in archives]
     OUTPUT.write_text("\n".join(lines) + "\n", encoding="ascii")
     print(f"Checksums written: {OUTPUT}")

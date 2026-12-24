@@ -1,4 +1,4 @@
-"""Create a self-contained Codex Skill distribution from the canonical engine."""
+"""Create a self-contained Agent Skill distribution from the canonical engine."""
 import argparse
 import shutil
 from pathlib import Path

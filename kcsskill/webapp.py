@@ -43,7 +43,11 @@ class Handler(BaseHTTPRequestHandler):
                 raise ValueError("请输入任务描述")
             project_path = str(data.get("project_root", "")).strip()
             project_root = Path(project_path).expanduser() if project_path else None
-            result = run(query, bool(data.get("online", False)), project_root)
+            skill_dirs = data.get("skills_dirs", [])
+            if not isinstance(skill_dirs, list) or any(not isinstance(item, str) for item in skill_dirs):
+                raise ValueError("自定义 Skills 目录格式不正确")
+            result = run(query, bool(data.get("online", False)), project_root,
+                         str(data.get("agent", "all")), [Path(item) for item in skill_dirs if item.strip()])
             body, status = json.dumps(result, ensure_ascii=False).encode(), 200
         except (ValueError, json.JSONDecodeError) as exc:
             body, status = json.dumps({"error": str(exc)}, ensure_ascii=False).encode(), 400

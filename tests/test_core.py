@@ -4,7 +4,7 @@ from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
 
-from kcsskill.catalog import scan_roots
+from kcsskill.catalog import discover_roots, scan_roots
 from kcsskill.cli import run
 from kcsskill.matcher import match_skills, terms
 from kcsskill.models import Skill
@@ -72,6 +72,31 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(result["local_matches"][0]["skill"]["name"], "ArkUI Layout")
         with self.assertRaises(ValueError):
             run("ArkUI", project_root=Path(tempfile.gettempdir()) / "missing-kcsskill-folder")
+
+    def test_scans_multiple_agent_layouts_and_deduplicates_shared_roots(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            files = [root / ".agents/skills/common/SKILL.md", root / ".claude/skills/claude/SKILL.md",
+                     root / ".gemini/skills/gemini/SKILL.md", root / ".github/skills/copilot/SKILL.md"]
+            for file in files:
+                file.parent.mkdir(parents=True)
+                file.write_text(f"---\nname: {file.parent.name}\ndescription: test skill\n---\n", encoding="utf-8")
+            found = scan_roots(discover_roots(root))
+            self.assertTrue({"common", "claude", "gemini", "copilot"}.issubset({item.name for item in found}))
+            common = next(item for item in found if item.name == "common")
+            self.assertIn("Codex·项目", common.agents)
+            self.assertEqual(len(scan_roots(discover_roots(root, "claude"))), 1)
+
+    def test_custom_skills_directory_can_be_scanned(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            skill = root / "unlisted-agent" / "SKILL.md"
+            skill.parent.mkdir()
+            skill.write_text("---\nname: Custom Agent Skill\ndescription: custom marker\n---\n", encoding="utf-8")
+            result = run("custom marker", project_root=root, skill_dirs=[root])
+            self.assertEqual(result["local_matches"][0]["skill"]["name"], "Custom Agent Skill")
+        with self.assertRaises(ValueError):
+            run("task", skill_dirs=[Path(tempfile.gettempdir()) / "missing-kcsskill-skills"])
 
     @patch("kcsskill.providers.tencent.urlopen")
     def test_tencent_response_is_parsed_and_invalid_shape_is_reported(self, open_url):

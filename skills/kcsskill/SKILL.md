@@ -1,11 +1,11 @@
 ---
 name: kcsskill
-description: Find and compare locally installed Codex Skills for a task, then optionally search Tencent SkillHub after the user agrees. Use when a user asks which Skill can help with their work or wants to discover a suitable Skill.
+description: Find and compare locally installed Agent Skills for a task, then optionally search Tencent SkillHub after the user agrees. Use when a user asks which Skill can help with their work or wants to discover a suitable Skill.
 ---
 
 # KCSkill
 
-When the user asks to find a Skill, run the bundled matcher with their task description. It scans Codex's global `~/.codex/skills` and the current project's `.agents/skills` directories. It reads metadata only and does not execute Skills.
+When the user asks to find a Skill, run the bundled matcher with their task description. It scans common Agent Skills locations for Codex, Claude Code, Gemini CLI, VS Code/Copilot, and the open-standard `~/.agents/skills` / project `.agents/skills` directories. It reads metadata only and does not execute Skills. The host Agent must support the Agent Skills format and permit local Python execution for this bundled matcher to run.
 
 Run a local search first:
 

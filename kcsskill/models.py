@@ -12,6 +12,7 @@ class Skill:
     url: Optional[str] = None
     installed: bool = True
     compatibility: str = "未验证"
+    agents: tuple[str, ...] = ()
 
     def to_dict(self) -> dict:
         return asdict(self)

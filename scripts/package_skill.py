@@ -1,10 +1,10 @@
-"""Package the generated self-contained Codex Skill directory into a ZIP."""
+"""Package the generated self-contained Agent Skill directory into a ZIP."""
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "dist" / "kcsskill"
-ARCHIVE = ROOT / "dist" / "KCSkill-Codex-Skill.zip"
+ARCHIVE = ROOT / "dist" / "KCSkill-Agent-Skill.zip"
 
 
 def main() -> None:
@@ -14,7 +14,7 @@ def main() -> None:
         for file in SOURCE.rglob("*"):
             if file.is_file() and "__pycache__" not in file.parts and file.name != ".kcsskill-generated":
                 bundle.write(file, file.relative_to(SOURCE))
-    print(f"Codex Skill package created: {ARCHIVE}")
+    print(f"Agent Skill package created: {ARCHIVE}")
 
 
 if __name__ == "__main__":

@@ -53,7 +53,7 @@ jobs:
           name: KCSkill-Windows-x64
           path: |
             dist/KCSkill-win-x64.zip
-            dist/KCSkill-Codex-Skill.zip
+            dist/KCSkill-Agent-Skill.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
 
@@ -83,5 +83,5 @@ jobs:
             --generate-notes `
             --title $env:GITHUB_REF_NAME `
             dist/KCSkill-win-x64.zip `
-            dist/KCSkill-Codex-Skill.zip `
+            dist/KCSkill-Agent-Skill.zip `
             dist/SHA256SUMS.txt
