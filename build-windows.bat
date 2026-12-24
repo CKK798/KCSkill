@@ -16,6 +16,10 @@ if not exist .venv\Scripts\python.exe (
 set "PYTHON_CMD=.venv\Scripts\python.exe"
 %PYTHON_CMD% -m pip install -r requirements-build.txt
 if errorlevel 1 exit /b 1
+%PYTHON_CMD% scripts\build_skill.py
+if errorlevel 1 exit /b 1
+%PYTHON_CMD% scripts\package_skill.py
+if errorlevel 1 exit /b 1
 %PYTHON_CMD% -m PyInstaller --clean --noconfirm --onefile --name KCSkill --paths . --add-data "web;web" scripts\run_app.py
 if errorlevel 1 exit /b 1
 %PYTHON_CMD% scripts\package_portable.py

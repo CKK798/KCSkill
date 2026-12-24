@@ -20,7 +20,7 @@ py -3 -m kcsskill.webapp
 
 ## Windows x64 绿色版
 
-在 Windows x64 且安装 Python 3.10+ 的构建机上运行 `build-windows.bat`。脚本会把 PyInstaller 安装到仓库内 `.venv`，生成 `dist/KCSkill.exe`，并将 EXE 与本说明打包为 `dist/KCSkill-win-x64.zip`。用户解压后双击 EXE 即可使用；发布前应在未安装 Python 的干净 Windows 环境验证。PyInstaller 需要在目标操作系统上构建对应产物。
+在 Windows x64 且安装 Python 3.10+ 的构建机上运行 `build-windows.bat`。脚本会把 PyInstaller 安装到仓库内 `.venv`，生成 `dist/KCSkill.exe`、便携版 `dist/KCSkill-win-x64.zip` 和自包含 Skill 包 `dist/KCSkill-Codex-Skill.zip`。用户解压对应 ZIP 使用；便携版解压后双击 EXE 即可。发布前应在未安装 Python 的干净 Windows 环境验证。PyInstaller 需要在目标操作系统上构建对应产物。
 
 ## 当前范围与限制
 
