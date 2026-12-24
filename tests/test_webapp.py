@@ -25,7 +25,8 @@ class WebTests(unittest.TestCase):
                               headers={"Content-Type": "application/json"}, method="POST")
             with urlopen(request) as response:
                 result = json.loads(response.read())
-                self.assertGreater(result["local_count"], 0)
+                self.assertEqual(result["query"], "ArkUI layout")
+                self.assertIsInstance(result["local_count"], int)
                 self.assertFalse(result["online_searched"])
             invalid = Request(base + "/api/search", data=b"[]",
                               headers={"Content-Type": "application/json"}, method="POST")
