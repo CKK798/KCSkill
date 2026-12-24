@@ -23,3 +23,5 @@ if errorlevel 1 exit /b 1
 %PYTHON_CMD% -m PyInstaller --clean --noconfirm --onefile --name KCSkill --paths . --add-data "web;web" scripts\run_app.py
 if errorlevel 1 exit /b 1
 %PYTHON_CMD% scripts\package_portable.py
+if errorlevel 1 exit /b 1
+%PYTHON_CMD% scripts\write_checksums.py

@@ -22,6 +22,8 @@ py -3 -m kcsskill.webapp
 
 在 Windows x64 且安装 Python 3.10+ 的构建机上运行 `build-windows.bat`。脚本会把 PyInstaller 安装到仓库内 `.venv`，生成 `dist/KCSkill.exe`、便携版 `dist/KCSkill-win-x64.zip` 和自包含 Skill 包 `dist/KCSkill-Codex-Skill.zip`。用户解压对应 ZIP 使用；便携版解压后双击 EXE 即可。发布前应在未安装 Python 的干净 Windows 环境验证。PyInstaller 需要在目标操作系统上构建对应产物。
 
+构建脚本还会生成 `dist/SHA256SUMS.txt`。推送格式为 `v主版本.次版本.修订号` 的 Git 标签（例如 `v1.0.0`）会先运行完整 CI；测试和 Windows 构建通过后，Actions 自动发布 GitHub Release，附带绿色版、Codex Skill ZIP、SHA-256 校验文件和 GitHub 自动生成的源码包。
+
 ## 当前范围与限制
 
 - V1 扫描 Codex 全局 Skill 目录和当前项目 `.agents/skills`。
