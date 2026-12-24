@@ -45,6 +45,8 @@ jobs:
       - name: 构建 Skill 与绿色版
         shell: cmd
         run: build-windows.bat
+      - name: 冒烟验证 Windows EXE
+        run: python scripts/smoke_test_exe.py
       - name: 上传 ZIP 构建产物
         uses: actions/upload-artifact@v7
         with:
