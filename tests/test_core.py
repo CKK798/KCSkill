@@ -1,10 +1,14 @@
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 from kcsskill.catalog import scan_roots
+from kcsskill.cli import run
 from kcsskill.matcher import match_skills, terms
 from kcsskill.models import Skill
+from kcsskill.providers.tencent import ProviderError, search as search_tencent
 
 
 SCENARIOS = [
@@ -57,6 +61,28 @@ class CoreTests(unittest.TestCase):
             large.write_bytes(b"x" * (1024 * 1024 + 1))
             skills = scan_roots([root])
             self.assertEqual([s.name for s in skills], ["Example"])
+
+    def test_project_root_is_scanned_and_invalid_path_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            skill_file = root / ".agents" / "skills" / "layout" / "SKILL.md"
+            skill_file.parent.mkdir(parents=True)
+            skill_file.write_text("---\nname: ArkUI Layout\ndescription: HarmonyOS UI layout\n---\n", encoding="utf-8")
+            result = run("ArkUI layout", project_root=root)
+            self.assertEqual(result["local_matches"][0]["skill"]["name"], "ArkUI Layout")
+        with self.assertRaises(ValueError):
+            run("ArkUI", project_root=Path(tempfile.gettempdir()) / "missing-kcsskill-folder")
+
+    @patch("kcsskill.providers.tencent.urlopen")
+    def test_tencent_response_is_parsed_and_invalid_shape_is_reported(self, open_url):
+        open_url.return_value = BytesIO(
+            b'{"code":0,"data":{"skills":[{"slug":"demo","name":"Demo Skill","description":"UI"}]}}')
+        result = search_tencent("demo")
+        self.assertEqual(result[0].id, "tencent:demo")
+        self.assertFalse(result[0].installed)
+        open_url.return_value = BytesIO(b'{"code":0,"data":{}}')
+        with self.assertRaises(ProviderError):
+            search_tencent("demo")
 
     def test_fixed_30_scenario_hit_at_3_target(self):
         hits = sum(any(m.skill.id == expected for m in match_skills(query, SKILLS, limit=3))

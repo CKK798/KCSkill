@@ -21,10 +21,19 @@ def search(query: str, timeout: float = 8.0, limit: int = 30) -> list[Skill]:
             payload = json.loads(response.read(2_000_000).decode("utf-8"))
     except (HTTPError, URLError, TimeoutError, OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ProviderError(f"腾讯 SkillHub 查询失败：{exc}") from exc
+    if not isinstance(payload, dict):
+        raise ProviderError("腾讯 SkillHub 返回了无法识别的数据格式")
+    if payload.get("code", 0) != 0:
+        message = str(payload.get("message") or "服务返回错误")
+        raise ProviderError(f"腾讯 SkillHub 查询失败：{message}")
     data = payload.get("data", {})
-    rows = data.get("skills", []) if isinstance(data, dict) else []
+    rows = data.get("skills") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        raise ProviderError("腾讯 SkillHub 返回了无法识别的技能列表")
     result = []
     for row in rows:
+        if not isinstance(row, dict):
+            continue
         slug = str(row.get("slug", "")).strip()
         if not slug:
             continue

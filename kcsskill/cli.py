@@ -8,6 +8,10 @@ from .providers.tencent import ProviderError, search as search_online
 
 
 def run(query: str, online: bool = False, project_root: Path | None = None) -> dict:
+    if project_root is not None:
+        project_root = project_root.expanduser().resolve()
+        if not project_root.is_dir():
+            raise ValueError("项目目录不存在或不可访问")
     local = scan_roots(codex_roots(project_root))
     result = {"query": query, "local_count": len(local),
               "local_matches": [m.to_dict() for m in match_skills(query, local)],
@@ -30,7 +34,10 @@ def main() -> int:
     match.add_argument("--project-root", type=Path)
     match.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    result = run(args.query, args.online, args.project_root)
+    try:
+        result = run(args.query, args.online, args.project_root)
+    except ValueError as exc:
+        parser.error(str(exc))
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:

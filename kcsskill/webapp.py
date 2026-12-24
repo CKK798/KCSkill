@@ -1,5 +1,6 @@
 """Minimal loopback-only web interface."""
 import json
+import os
 import sys
 import threading
 import webbrowser
@@ -30,12 +31,19 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(403)
             return
         try:
-            length = min(int(self.headers.get("Content-Length", "0")), 16_384)
+            length = int(self.headers.get("Content-Length", "0"))
+            if length < 0 or length > 16_384:
+                self.send_error(413)
+                return
             data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError("请求内容格式不正确")
             query = str(data.get("query", "")).strip()
             if not query:
                 raise ValueError("请输入任务描述")
-            result = run(query, bool(data.get("online", False)))
+            project_path = str(data.get("project_root", "")).strip()
+            project_root = Path(project_path).expanduser() if project_path else None
+            result = run(query, bool(data.get("online", False)), project_root)
             body, status = json.dumps(result, ensure_ascii=False).encode(), 200
         except (ValueError, json.JSONDecodeError) as exc:
             body, status = json.dumps({"error": str(exc)}, ensure_ascii=False).encode(), 400
@@ -52,8 +60,9 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     url = f"http://127.0.0.1:{server.server_port}/"
-    threading.Timer(0.4, lambda: webbrowser.open(url)).start()
-    print(f"KCSkill 已启动：{url}（按 Ctrl+C 停止）")
+    if os.environ.get("KCSSKILL_NO_BROWSER") != "1":
+        threading.Timer(0.4, lambda: webbrowser.open(url)).start()
+    print(f"KCSkill 已启动：{url}（按 Ctrl+C 停止）", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

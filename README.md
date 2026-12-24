@@ -12,7 +12,7 @@ py -3 -m kcsskill.cli match "我想检查 ArkUI 页面布局" --online --json
 py -3 -m kcsskill.webapp
 ```
 
-本地界面只监听回环地址，并自动打开浏览器。只有用户点击在线搜索时，查询才会发送到腾讯 SkillHub。KCSkill 不会自动安装或执行第三方 Skill。
+本地界面只监听回环地址，并自动打开浏览器。搜索时可填写项目目录以纳入该项目的 `.agents/skills`；留空则只扫描全局目录和工具启动目录。只有用户点击在线搜索时，查询才会发送到腾讯 SkillHub。KCSkill 不会自动安装或执行第三方 Skill。
 
 ## Codex Skill 版
 
@@ -20,7 +20,7 @@ py -3 -m kcsskill.webapp
 
 ## Windows x64 绿色版
 
-在 Windows x64 且安装 Python 3.10+ 的构建机上运行 `build-windows.bat`，产物为 `dist/KCSkill.exe`。发布前应在未安装 Python 的干净 Windows 环境验证。PyInstaller 需要在目标操作系统上构建对应产物。
+在 Windows x64 且安装 Python 3.10+ 的构建机上运行 `build-windows.bat`。脚本会把 PyInstaller 安装到仓库内 `.venv`，生成 `dist/KCSkill.exe`，并将 EXE 与本说明打包为 `dist/KCSkill-win-x64.zip`。用户解压后双击 EXE 即可使用；发布前应在未安装 Python 的干净 Windows 环境验证。PyInstaller 需要在目标操作系统上构建对应产物。
 
 ## 当前范围与限制
 

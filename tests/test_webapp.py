@@ -1,7 +1,10 @@
 import json
+import tempfile
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
+from pathlib import Path
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from kcsskill.webapp import Handler
@@ -24,6 +27,25 @@ class WebTests(unittest.TestCase):
                 result = json.loads(response.read())
                 self.assertGreater(result["local_count"], 0)
                 self.assertFalse(result["online_searched"])
+            invalid = Request(base + "/api/search", data=b"[]",
+                              headers={"Content-Type": "application/json"}, method="POST")
+            try:
+                urlopen(invalid)
+            except HTTPError as error:
+                self.assertEqual(error.code, 400)
+                error.close()
+            else:
+                self.fail("invalid JSON root should return HTTP 400")
+            with tempfile.TemporaryDirectory() as temp:
+                skill = Path(temp) / ".agents" / "skills" / "project-only" / "SKILL.md"
+                skill.parent.mkdir(parents=True)
+                skill.write_text("---\nname: Project Only\ndescription: qzxyuniqueterm\n---\n", encoding="utf-8")
+                data = json.dumps({"query": "qzxyuniqueterm", "project_root": temp}).encode()
+                request = Request(base + "/api/search", data=data,
+                                  headers={"Content-Type": "application/json"}, method="POST")
+                with urlopen(request) as response:
+                    result = json.loads(response.read())
+                self.assertEqual(result["local_matches"][0]["skill"]["name"], "Project Only")
         finally:
             server.shutdown()
             server.server_close()
